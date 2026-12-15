@@ -9,6 +9,7 @@ disease-hit maps, and fetched article metadata/abstracts.
 from __future__ import annotations
 
 import argparse
+import calendar
 import json
 import time
 import urllib.parse
@@ -137,6 +138,21 @@ def parse_pubdate(pubdate_node) -> str:
     return " ".join([x for x in [year, month, day] if x]) or medline
 
 
+def electronic_article_date(art):
+    """Use the explicitly electronic ArticleDate, never the issue or index date."""
+    if art is None:
+        return ""
+    for node in art.findall("ArticleDate"):
+        if node.get("DateType", "").lower() != "electronic":
+            continue
+        try:
+            value = date(int(text_of(node.find("Year"))), int(text_of(node.find("Month"))), int(text_of(node.find("Day"))))
+        except (TypeError, ValueError):
+            continue
+        return f"{value.year} {calendar.month_abbr[value.month]} {value.day:02d}"
+    return ""
+
+
 def parse_article(article) -> dict:
     medline = article.find("MedlineCitation")
     pmid = text_of(medline.find("PMID") if medline is not None else None)
@@ -145,6 +161,7 @@ def parse_article(article) -> dict:
     journal_title = text_of(journal.find("Title") if journal is not None else None)
     journal_abbr = text_of(journal.find("ISOAbbreviation") if journal is not None else None)
     pubdate = parse_pubdate(journal.find(".//PubDate") if journal is not None else None)
+    electronic_pubdate = electronic_article_date(art)
     title = text_of(art.find("ArticleTitle") if art is not None else None)
     abstract_parts = []
     for node in art.findall(".//AbstractText") if art is not None else []:
@@ -175,6 +192,8 @@ def parse_article(article) -> dict:
         "journal": journal_title,
         "journal_abbr": journal_abbr,
         "pubdate": pubdate,
+        "electronic_pubdate": electronic_pubdate,
+        "electronic_pubdate_source": "ArticleDate DateType=Electronic" if electronic_pubdate else "",
         "doi": doi,
         "publication_types": pub_types,
         "abstract": "\n".join(abstract_parts),
@@ -182,7 +201,7 @@ def parse_article(article) -> dict:
 
 
 def load_journal_terms(skill_dir: Path) -> list[str]:
-    data = json.loads((skill_dir / "references" / "journal_metrics.json").read_text())
+    data = json.loads((skill_dir / "references" / "journal_metrics.json").read_text(encoding="utf-8"))
     terms = []
     for journal in data["journals"]:
         terms.extend(journal.get("pubmed_journal_terms") or [journal["journal"]])

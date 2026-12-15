@@ -16,13 +16,13 @@ Codex Skill for generating Chinese weekly thoracic-surgery academic progress rep
 Install the folder into your global Codex skills directory:
 
 ```bash
-cp -R thoracic-weekly-academy ~/.codex/skills/
+cp -R linastro-thoracic-weekly-academy ~/.codex/skills/
 ```
 
 Then invoke it in Codex:
 
 ```text
-用 $thoracic-weekly-academy 帮我总结上一周的胸外科研究进展，生成 Word 报告。
+用 $linastro-thoracic-weekly-academy 帮我总结上一周的胸外科研究进展，生成 Word 报告。
 ```
 
 ## Contents

@@ -36,7 +36,7 @@ def normalize_journal(value):
 
 def load_journal_metrics(skill_dir):
     metrics_path = skill_dir / "references" / "journal_metrics.json"
-    metrics = json.loads(metrics_path.read_text())
+    metrics = json.loads(metrics_path.read_text(encoding="utf-8"))
     by_key = {}
     for journal in metrics["journals"]:
         keys = [journal.get("journal", "")]
@@ -155,6 +155,8 @@ def format_table(table, widths_cm=None):
     table.alignment = WD_TABLE_ALIGNMENT.CENTER
     table.autofit = False
     if widths_cm:
+        for idx, width in enumerate(widths_cm):
+            table.columns[idx].width = Cm(width)
         for row in table.rows:
             for idx, width in enumerate(widths_cm):
                 row.cells[idx].width = Cm(width)
@@ -233,7 +235,8 @@ def ama_ref(item):
     authors = authors_ama(item.get("authors"))
     title = item.get("title", "").rstrip(".") + "."
     journal = item.get("journal_abbr") or item.get("journal") or ""
-    pubdate = item.get("pubdate", "")
+    # Legacy pubdate is the issue date and is not evidence of online publication.
+    pubdate = item.get("electronic_pubdate", "") if item.get("electronic_pubdate_source") else ""
     doi = item.get("doi", "")
     parts = [authors + "." if authors else "", title, f"{journal}.", f"Published online {pubdate}." if pubdate else ""]
     if doi:
@@ -258,7 +261,8 @@ def add_item_table(doc, items, metrics_by_key):
     for item in items:
         cells = table.add_row().cells
         cells[0].text = f"[{item['ref_no']}]"
-        cells[1].text = f"{item.get('title','')}\n{item.get('journal_abbr') or item.get('journal','')}; {item.get('pubdate','')}"
+        journal = item.get('journal_abbr') or item.get('journal','')
+        cells[1].text = f"{item.get('title','')}\n{journal}"
         cells[2].text = journal_metric_label(item, metrics_by_key)
         cells[3].text = compact_citations(item.get("summary", ""))
         cells[4].text = compact_citations(item.get("note", ""))
@@ -290,7 +294,7 @@ def add_exclusion_table(doc, records):
 
 def add_jcr_table(doc, content, skill_dir):
     metrics_path = skill_dir / "references" / "journal_metrics.json"
-    metrics = json.loads(metrics_path.read_text())
+    metrics = json.loads(metrics_path.read_text(encoding="utf-8"))
     by_name = {j["journal"]: j for j in metrics["journals"]}
     used = sorted({item.get("journal") for s in content.get("review_sections", []) for item in s.get("items", []) if item.get("journal")})
     doc.add_page_break()
@@ -381,6 +385,9 @@ def validate(content):
     dupes = sorted({pmid for pmid in pmids if pmids.count(pmid) > 1})
     if dupes:
         errors.append(f"Duplicate included PMIDs: {dupes}")
+    missing_notes = [item.get("pmid", "?") for item in included if not item.get("note", "").strip()]
+    if missing_notes:
+        errors.append(f"Missing study-specific interpretation or limitation for PMIDs: {missing_notes}")
     body = json.dumps(content.get("review_sections", []), ensure_ascii=False)
     cited = sorted({int(x) for x in re.findall(r"\[(\d+)\]", body)})
     missing = sorted(set(expected) - set(cited))
@@ -395,7 +402,7 @@ def main():
     parser.add_argument("out_docx")
     parser.add_argument("--include-jcr", action="store_true")
     args = parser.parse_args()
-    content = json.loads(Path(args.content_json).read_text())
+    content = json.loads(Path(args.content_json).read_text(encoding="utf-8"))
     errors = validate(content)
     if errors:
         raise SystemExit("\n".join(errors))

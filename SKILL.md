@@ -1,5 +1,5 @@
 ---
-name: thoracic-weekly-academy
+name: linastro-thoracic-weekly-academy
 description: Generate Chinese weekly thoracic-surgery academic progress reports from PubMed and export a Word document. Use when the user asks to summarize last week's thoracic research progress, weekly thoracic surgery literature, PubMed epdat reports, or reports covering lung cancer, mediastinal tumors, esophageal cancer, and a combined non-oncologic thoracic group covering pneumothorax, chest trauma, rib fracture, and chest wall deformity across a fixed high-impact journal scope.
 ---
 
@@ -15,6 +15,7 @@ Produce a Word report matching Dr. Chutong Lin's weekly thoracic academic review
 - The report is written in Chinese, uses numbered in-text citations such as `[1]`, and formats references in AMA style.
 - When adjacent citations appear together, merge them into compact ranges, e.g. write `[1-3]` instead of `[1][2][3]`, and `[1,3-5]` instead of `[1][3][4][5]`.
 - Literature-review paragraphs should be relatively detailed: summarize study design/population or model/data source, key endpoint or method, main finding, and clinical/methodological implication rather than only translating titles.
+- Preserve the established Word design in `scripts/build_report_docx.py`: centered dark-blue title and headings, compact narrative followed by pale-blue-header article tables, then interpretation, references and the exclusion audit. Each table's study-specific note must explain a relevant implication or limitation rather than use a generic repeated sentence.
 - Each included-article summary table in the body must show cached JCR quartile, impact factor, and 新锐分区 values from `references/journal_metrics.json`.
 - By default, do not include a standalone JCR/impact-factor/新锐分区 appendix table in the Word report. Add the standalone appendix table only when the user explicitly asks for it.
 
@@ -36,8 +37,8 @@ The final response should link only to the final `.docx` unless the user asks fo
 
 `references/journal_metrics.json` contains the user-defined journal scope plus cached JCR quartile, impact factor, and 新锐分区 values:
 
-- JCR/IF source: `/Users/linastro/Documents/LinDocuments/文稿/医学/胸外pro/7职务/宣传/公众号/※科研周报/JCR 2025所有期刊影响因子.xlsx`, using workbook columns `2025 JIF` and `JIF quartile`.
-- 新锐分区 source: `/Users/linastro/Documents/LinDocuments/文稿/医学/胸外pro/7职务/宣传/公众号/※科研周报/2026新锐分区.xlsx`, using workbook columns `新锐分区` and `类型`.
+- JCR/IF source: `JCR 2025所有期刊影响因子.xlsx`, using workbook columns `2025 JIF` and `JIF quartile`.
+- 新锐分区 source: `2026新锐分区.xlsx`, using workbook columns `新锐分区` and `类型`.
 - Updated: 2026-06-22.
 - Treat `new_talent_quartile` as the latest 新锐分区. Do not substitute `JCI quartile` when `new_talent_quartile` is null; omit 新锐分区 for that journal until manually updated.
 - Do not display TOP information in the report.

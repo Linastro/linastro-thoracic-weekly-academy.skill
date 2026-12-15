@@ -63,8 +63,8 @@ Use this order:
 2. Search and audit results.
 3. Disease-by-disease sections.
 4. For each disease/type subsection:
-   - One to two relatively detailed Chinese literature review paragraphs, with citations in ascending order when possible. Cover the study design/population or model/data source, core endpoint or method, main result, and clinical/methodological implication; avoid title-level summaries.
-   - A table of every included article in that subsection, including cached JCR quartile, impact factor, and 新锐分区 from `journal_metrics.json`.
+   - Detailed Chinese literature review paragraphs, typically one per study, with citations in ascending order when possible. Cover study design/population or model/data source, core endpoint or method, main result, and clinical/methodological implication; avoid title-level summaries.
+   - A table of every included article in that subsection, including cached JCR quartile, impact factor, and 新锐分区 from `journal_metrics.json`. The study summary should be concise; the separate clinical/methodological note should explain a finding's significance or a limitation specific to that study. Do not reuse a generic note across all articles.
    - If no included article exists, state that explicitly and explain what was checked.
 5. Overall interpretation.
 6. AMA reference list.
@@ -72,13 +72,14 @@ Use this order:
 
 Show JCR quartile, impact factor, and 新锐分区 in each included-article summary table by default. Do not include a separate JCR/impact-factor/新锐分区 appendix table by default; if the user asks to add one, use `journal_metrics.json` and place it at the end.
 
+Preserve the builder's established Word styling: centered dark-blue title; dark-blue hierarchy; compact body text; pale-blue table headers with six columns for citation, title/journal, metrics, study summary, interpretation, and linked PMID. Keep repeating table headers and avoid splitting a row when feasible. Retain the visual style while adjusting pagination when necessary for readability.
+
 ## Citation Discipline
 
 - Assign reference numbers by first appearance in the report body.
 - Keep the same reference number in tables and reference list.
 - Merge adjacent in-text citation numbers into compact ranges before finalizing paragraphs: `[1][2][3]` → `[1-3]`; `[1][3][4][5]` → `[1,3-5]`.
-- Use AMA reference style:
-  `Authors. Title. Journal Abbreviation. Published online Date. doi:DOI PMID: PMID.`
+- Use AMA reference style: `Authors. Title. Journal Abbreviation. Published online Date. doi:DOI PMID: PMID.` Include `Published online` only when `electronic_pubdate` comes from a confirmed electronic-publication field. The legacy `pubdate` is the journal issue date, not necessarily the online publication date; never relabel it as such. If the electronic date is unknown, omit that phrase rather than infer it from the search window or issue date.
 - For more than six authors, list the first three followed by `et al`.
 - Validate that reference numbers are continuous and that every table/reference PMID is represented exactly once.
 
@@ -90,4 +91,4 @@ Before final delivery:
 - Verify all retrieved records were either included or listed in the exclusion audit.
 - Verify no included PMID is duplicated.
 - Verify citations are continuous and references are complete.
-- Render the Word file and inspect page images for table overflow, missing glyphs, awkward page breaks, and clipped text.
+- Render the Word file and inspect every page image for table overflow, missing glyphs, awkward page breaks, excessive whitespace, and clipped text; adjust and rerender if needed.
