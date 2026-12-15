@@ -4,10 +4,12 @@
 
 Searches PubMed for research published electronically during the previous Monday–Sunday week by default. Produces a Chinese Word report covering lung cancer, mediastinal tumors, esophageal cancer, and a non-oncologic group covering pneumothorax, chest trauma, rib fracture, and chest wall deformity.
 
-## Install in Codex
+## Install
+
+Run the command and select your agent when prompted. The skill’s workflow dependencies are listed below.
 
 ```bash
-git clone https://github.com/Linastro/linastro-thoracic-weekly-academy.skill.git "$HOME/.agents/skills/linastro-thoracic-weekly-academy"
+npx skills add https://github.com/Linastro/linastro-thoracic-weekly-academy.skill --skill linastro-thoracic-weekly-academy
 ```
 
 ## Use the skill

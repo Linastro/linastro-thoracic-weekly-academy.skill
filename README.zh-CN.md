@@ -4,10 +4,12 @@
 
 默认按电子发表日期检索上一自然周（周一至周日）的 PubMed 文献。生成中文 Word 周报，覆盖肺癌、纵隔肿瘤、食管癌，以及气胸、胸外伤、肋骨骨折和胸壁畸形。
 
-## 安装到 Codex
+## 安装
+
+运行命令后，按提示选择要安装到的智能体。技能所需的配套工具见下方说明。
 
 ```bash
-git clone https://github.com/Linastro/linastro-thoracic-weekly-academy.skill.git "$HOME/.agents/skills/linastro-thoracic-weekly-academy"
+npx skills add https://github.com/Linastro/linastro-thoracic-weekly-academy.skill --skill linastro-thoracic-weekly-academy
 ```
 
 ## 使用技能
